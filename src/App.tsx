@@ -11,22 +11,10 @@ const seasonInfo: Record<Season, { name: string; icon: string; greeting: string 
 };
 
 const placeContent: Record<Place, { title: string; icon: string; description: string; details: string[] }> = {
-  home: {
-    title: "温馨小屋", icon: "🏡", description: "欢迎来到我的小屋！这里是农场最舒服的角落。",
-    details: ["壁炉边有一张柔软的椅子。", "桌上放着一本还没读完的书。", "今天也适合放慢脚步。"]
-  },
-  garden: {
-    title: "小小菜园", icon: "🌱", description: "认真照料的植物，每天都会给你一点惊喜。",
-    details: ["胡萝卜：正在努力生长。", "向日葵：今天也朝着太阳。", "草莓：甜甜的，适合夏天。"]
-  },
-  pond: {
-    title: "森林池塘", icon: "🎣", description: "水面泛着微光，偶尔能看见小鱼跃出水面。",
-    details: ["水面很平静。", "芦苇随风轻轻摇摆。", "也许下次可以带上鱼竿。"]
-  },
-  woods: {
-    title: "林间小径", icon: "🌳", description: "沿着树荫下的小路散散步吧。",
-    details: ["树叶发出沙沙的声音。", "地上有几片漂亮的叶子。", "森林深处传来鸟叫声。"]
-  }
+  home: { title: "红色谷仓", icon: "🏡", description: "农场里最醒目的建筑，工具和收获都整齐地收在这里。", details: ["木门边挂着旧旧的工具。", "屋顶被夕阳染成暖暖的颜色。", "忙完一天后，就回这里休息吧。"] },
+  garden: { title: "南瓜菜园", icon: "🎃", description: "泥土里长出了饱满的南瓜，旁边的向日葵也开得正好。", details: ["南瓜已经快到收获的时候了。", "向日葵总是朝着太阳的方向。", "记得每天给作物浇水。"] },
+  pond: { title: "金色麦田", icon: "🌾", description: "风吹过麦穗，整片田野像金色的海浪一样起伏。", details: ["麦穗已经成熟，等待收割。", "远处的山脉被夕阳照亮。", "沿着田边的小路慢慢走走吧。"] },
+  woods: { title: "林间树荫", icon: "🌳", description: "树叶沙沙作响，是农场里最适合散步的地方。", details: ["阳光从树叶的缝隙间落下来。", "草丛里偶尔传来虫鸣。", "深呼吸，享受乡间的宁静。"] }
 };
 
 function getSeason(date: Date): Season {
@@ -37,16 +25,10 @@ function getSeason(date: Date): Season {
   return "winter";
 }
 
-function getClock(date: Date) {
-  return date.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
-}
-
 export default function App() {
   const [now, setNow] = useState(() => new Date());
   const [selected, setSelected] = useState<Place | null>(null);
-  const [muted, setMuted] = useState(true);
   const [showGuide, setShowGuide] = useState(false);
-
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(timer);
@@ -54,89 +36,36 @@ export default function App() {
 
   const season = useMemo(() => getSeason(now), [now]);
   const info = seasonInfo[season];
-  const dateLabel = now.toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
   const active = selected ? placeContent[selected] : null;
+  const dateLabel = now.toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
+  const clock = now.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
 
   return (
     <main className={`app season-${season}`}>
       <div className="page-shell">
         <header className="topbar">
-          <a className="brand" href="#" aria-label="Pixel Farm 首页"><span className="brand-mark">✿</span> PIXEL FARM</a>
-          <div className="top-meta">
-            <span className="season-pill">{info.icon} {info.name}</span>
-            <span className="date-pill">📅 {dateLabel}</span>
-            <span className="time-pill">🕒 {getClock(now)}</span>
-          </div>
+          <a className="brand" href="#"><span className="brand-mark">✿</span> MY LITTLE FARM</a>
+          <div className="top-meta"><span>{info.icon} {info.name}</span><span>{dateLabel}</span><span>{clock}</span></div>
         </header>
 
-        <section className="intro">
-          <div>
-            <p className="eyebrow">A LITTLE PLACE TO SLOW DOWN</p>
-            <h1>欢迎来到<br /><em>我的小农场</em></h1>
-            <p className="intro-copy">{info.greeting}</p>
-            <button className="guide-button" onClick={() => setShowGuide(true)}>✦ 农场小指南</button>
-          </div>
-          <div className="intro-sticker" aria-hidden="true"><span>TAKE IT<br />SLOW</span><b>☘</b></div>
+        <section className="farm-scene" aria-label="可互动的像素农场">
+          <img className="scene-art" src="/farm-scene.webp" alt="夕阳下的像素农场，有红色谷仓、南瓜菜园、向日葵和金色麦田" />
+          <div className="season-wash" />
+          <div className="scene-heading"><span className="live-dot" /> A QUIET DAY ON THE FARM <button onClick={() => setShowGuide(true)}>农场指南 ?</button></div>
+          <button className="scene-hotspot barn-hotspot" onClick={() => setSelected("home")} aria-label="探索红色谷仓"><span>红色谷仓</span></button>
+          <button className="scene-hotspot garden-hotspot" onClick={() => setSelected("garden")} aria-label="探索南瓜菜园"><span>南瓜菜园</span></button>
+          <button className="scene-hotspot field-hotspot" onClick={() => setSelected("pond")} aria-label="探索金色麦田"><span>金色麦田</span></button>
+          <button className="scene-hotspot woods-hotspot" onClick={() => setSelected("woods")} aria-label="探索林间树荫"><span>林间树荫</span></button>
+          <div className="scene-caption">{info.greeting}</div>
         </section>
 
-        <section className="farm-frame" aria-label="可互动的像素农场地图">
-          <div className="scene-label"><span className="live-dot" /> MY LITTLE FARM <small>EST. TODAY</small></div>
-          <div className="sky">
-            <div className="sun" />
-            <div className="cloud cloud-one" /><div className="cloud cloud-two" />
-            <div className="hill hill-back" /><div className="hill hill-front" />
-          </div>
-          <div className="land">
-            <div className="path path-main" />
-            <div className="path path-side" />
-            <div className="fence fence-top"><i /><i /><i /><i /><i /><i /><i /></div>
-            <div className="tree tree-one"><span /><b /></div>
-            <div className="tree tree-two"><span /><b /></div>
-            <div className="tree tree-three"><span /><b /></div>
-            <button className="hotspot house" onClick={() => setSelected("home")} aria-label="探索温馨小屋">
-              <span className="roof">▲</span><span className="house-body"><i className="window" /><i className="door" /></span><span className="place-tag">我的小屋</span>
-            </button>
-            <button className="hotspot garden" onClick={() => setSelected("garden")} aria-label="探索小小菜园">
-              <span className="crop-row"><i>🥕</i><i>🌻</i><i>🍓</i></span><span className="crop-row second"><i>🌱</i><i>🌷</i><i>🥬</i></span><span className="place-tag">小小菜园</span>
-            </button>
-            <button className="hotspot pond" onClick={() => setSelected("pond")} aria-label="探索森林池塘">
-              <span className="pond-shine">✦　〰</span><span className="pond-reed">🌾</span><span className="place-tag">森林池塘</span>
-            </button>
-            <button className="hotspot woods" onClick={() => setSelected("woods")} aria-label="探索林间小径">
-              <span className="woods-tree">🌳</span><span className="place-tag">林间小径</span>
-            </button>
-            <div className="flower flower-a">✿</div><div className="flower flower-b">✿</div><div className="flower flower-c">✿</div>
-            <div className="sign">FARM<br /><small>↓</small></div>
-          </div>
-          <div className="scene-footer"><span>⌖ SOMEWHERE IN THE COUNTRYSIDE</span><span>点击场景中的地点进行探索 ↗</span></div>
-        </section>
-
-        <section className="bottom-grid">
-          <div className="note-card">
-            <span className="card-kicker">TODAY'S NOTE</span>
-            <p>“{info.greeting}”</p>
-            <span className="note-sign">— 农场日记</span>
-          </div>
-          <div className="weather-card">
-            <span className="card-kicker">FARM WEATHER</span>
-            <div className="weather-main"><span>{season === "winter" ? "❄️" : season === "autumn" ? "🍃" : season === "spring" ? "🌤️" : "☀️"}</span><strong>{season === "winter" ? "清冷" : season === "autumn" ? "微风" : season === "spring" ? "晴间多云" : "晴朗"}</strong></div>
-            <small>愿今天也有好心情。</small>
-          </div>
-        </section>
-
-        <footer><span>PIXEL FARM © 2026</span><span>GROWN WITH ♡ AND PIXELS</span><button onClick={() => setMuted(!muted)} aria-label="切换音乐状态">{muted ? "♫ 音乐已关闭" : "♫ 音乐已开启"}</button></footer>
+        <footer><span>PIXEL FARM · SOMEWHERE IN THE COUNTRYSIDE</span><span>GROWN WITH ♡ AND PIXELS</span></footer>
       </div>
 
       {(active || showGuide) && <div className="modal-backdrop" onClick={() => { setSelected(null); setShowGuide(false); }}>
         <section className="dialog" role="dialog" aria-modal="true" aria-label={active?.title ?? "农场小指南"} onClick={e => e.stopPropagation()}>
           <button className="close-button" onClick={() => { setSelected(null); setShowGuide(false); }} aria-label="关闭">×</button>
-          {active ? <>
-            <div className="dialog-icon">{active.icon}</div><p className="eyebrow">A LITTLE DISCOVERY</p><h2>{active.title}</h2><p className="dialog-copy">{active.description}</p>
-            <ul>{active.details.map(item => <li key={item}>{item}</li>)}</ul>
-          </> : <>
-            <div className="dialog-icon">🧭</div><p className="eyebrow">WELCOME, FARMER</p><h2>农场小指南</h2><p className="dialog-copy">这是一个可以随意逛逛的小小像素农场。</p>
-            <ul><li>点击农舍，看看温馨的小屋。</li><li>点击菜园，发现正在生长的植物。</li><li>点击池塘或林间小径，享受片刻宁静。</li><li>季节会根据你设备上的日期自动变化。</li></ul>
-          </>}
+          {active ? <><div className="dialog-icon">{active.icon}</div><p className="eyebrow">A LITTLE DISCOVERY</p><h2>{active.title}</h2><p className="dialog-copy">{active.description}</p><ul>{active.details.map(item => <li key={item}>{item}</li>)}</ul></> : <><div className="dialog-icon">🧭</div><p className="eyebrow">WELCOME, FARMER</p><h2>农场小指南</h2><p className="dialog-copy">点击场景中的地点，看看农场里正在发生什么。</p><ul><li>红色谷仓：农场主的小小基地。</li><li>南瓜菜园：看看今天的作物长势。</li><li>金色麦田：感受丰收季节的风。</li><li>林间树荫：在树下稍作休息。</li></ul></>}
           <button className="dialog-ok" onClick={() => { setSelected(null); setShowGuide(false); }}>知道啦！</button>
         </section>
       </div>}
